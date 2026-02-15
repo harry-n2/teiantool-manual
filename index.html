@@ -268,8 +268,7 @@
   <div class="sub" style="font-size:14px;color:#888;">インストール・操作・設定・クライアント引き渡し</div>
   <div class="meta">
     作成日：2026年2月15日<br>
-    対象：クライアント（利用者）＆ 納品担当者<br>
-    難易度：中学生でもわかるレベルで記載
+    対象：クライアント（利用者）＆ 納品担当者
   </div>
 </div>
 
@@ -389,7 +388,7 @@
 
 <div class="box code">[1/3] Pythonを確認しています...  ← 自動で進みます
 [2/3] 必要なパッケージをインストールしています...  ← 数分かかります
-[3/3] APIキーを設定します  ← ここで入力が必要です</div>
+[3/3] Claude APIキーを設定します。  ← ここで入力が必要です</div>
 
 <p>③ 「APIキーを入力してください」と表示されたら：</p>
 <ul>
@@ -408,7 +407,7 @@
 
 <h3 id="ch2-4">ステップ4：動作確認</h3>
 <p>① <strong>「run.bat」</strong> をダブルクリック</p>
-<p>② 黒い画面が出て「監視中...」と表示されればOK</p>
+<p>② 黒い画面が出て「監視中... 「図面投入口」フォルダにPDFを入れてください。」と表示されればOK</p>
 <p>③ テスト用のPDFを「図面投入口」フォルダに入れてみる</p>
 <p>④ 数分待って「完成」フォルダにWordファイルが出てきたら <strong>インストール完了！</strong></p>
 
@@ -546,9 +545,16 @@
   <tbody>
     <tr><td><code>input_folder</code></td><td>図面投入口</td><td>PDF投入フォルダ名</td></tr>
     <tr><td><code>output_folder</code></td><td>完成</td><td>Word出力フォルダ名</td></tr>
+    <tr><td><code>log_folder</code></td><td>ログ</td><td>ログ出力フォルダ名</td></tr>
+    <tr><td><code>api_key_file</code></td><td>config/api_key.txt</td><td>APIキーファイルのパス</td></tr>
+    <tr><td><code>past_projects_file</code></td><td>data/past_projects.json</td><td>過去実績データファイルのパス</td></tr>
+    <tr><td><code>method_catalog_file</code></td><td>config/method_catalog.json</td><td>工法カタログファイルのパス</td></tr>
+    <tr><td><code>proposal_prompts_file</code></td><td>config/proposal_prompts.json</td><td>AIプロンプト定義ファイルのパス</td></tr>
+    <tr><td><code>template_file</code></td><td>data/templates/proposal_template.docx</td><td>Wordテンプレートファイルのパス（未配置の場合はプログラム生成モードで出力）</td></tr>
     <tr><td><code>claude_model</code></td><td>claude-sonnet-4-20250514</td><td>使用するAIモデル</td></tr>
     <tr><td><code>max_image_size_px</code></td><td>1568</td><td>画像変換時の最大ピクセル</td></tr>
     <tr><td><code>file_stable_wait_sec</code></td><td>3</td><td>ファイル安定待ち秒数</td></tr>
+    <tr><td><code>file_stable_check_interval_sec</code></td><td>1</td><td>ファイル安定チェック間隔（秒）</td></tr>
     <tr><td><code>max_pages_per_pdf</code></td><td>20</td><td>1PDFの最大処理ページ数</td></tr>
   </tbody>
 </table>
@@ -607,10 +613,17 @@
     <tr><td><code>client</code></td><td>必須</td><td>発注者（国交省、県、市、NEXCO等）</td></tr>
     <tr><td><code>year</code></td><td>必須</td><td>施工年度（西暦）</td></tr>
     <tr><td><code>structure_type</code></td><td>必須</td><td>トンネル / 橋梁 / 水路 / 地下構造物 / その他</td></tr>
+    <tr><td><code>structure_dimensions</code></td><td>任意</td><td>構造物の寸法情報（total_length_m, inner_width_m, inner_height_m 等）</td></tr>
     <tr><td><code>damage_conditions</code></td><td>必須</td><td>損傷条件のリスト</td></tr>
     <tr><td><code>damage_conditions[].type</code></td><td>必須</td><td>漏水 / ひび割れからの浸水 / 目地部漏水 / 湧水 / 遊離石灰 / 断面欠損</td></tr>
     <tr><td><code>damage_conditions[].severity</code></td><td>必須</td><td>軽微 / 中程度 / 重度</td></tr>
+    <tr><td><code>damage_conditions[].length_m</code></td><td>任意</td><td>損傷延長（m）</td></tr>
+    <tr><td><code>damage_conditions[].area_m2</code></td><td>任意</td><td>損傷面積（m2）※断面欠損等の場合</td></tr>
     <tr><td><code>applied_methods</code></td><td>必須</td><td>適用工法のリスト</td></tr>
+    <tr><td><code>applied_methods[].method_name</code></td><td>必須</td><td>適用した工法名称</td></tr>
+    <tr><td><code>applied_methods[].materials</code></td><td>必須</td><td>使用材料のリスト</td></tr>
+    <tr><td><code>applied_methods[].quantity</code></td><td>任意</td><td>施工数量（例: 「注入箇所128箇所、注入材使用量320kg」）</td></tr>
+    <tr><td><code>applied_methods[].result</code></td><td>任意</td><td>施工結果（例: 「全箇所で止水を確認」）</td></tr>
     <tr><td><code>rating</code></td><td>任意</td><td>工事評定</td></tr>
     <tr><td><code>lessons_learned</code></td><td>任意</td><td>施工上の教訓</td></tr>
   </tbody>
@@ -638,6 +651,7 @@
     <tr><td><code>category</code></td><td>カテゴリ（止水工法/ひび割れ補修工法/断面修復工法 等）</td></tr>
     <tr><td><code>description</code></td><td>工法の概要説明</td></tr>
     <tr><td><code>applicable_conditions</code></td><td>適用条件（損傷タイプ・構造物タイプ・程度）</td></tr>
+    <tr><td><code>advantages</code></td><td>工法の優位性・メリットのリスト（提案書の工法比較表に使用）</td></tr>
     <tr><td><code>materials</code></td><td>使用材料のリスト</td></tr>
     <tr><td><code>procedure_steps</code></td><td>施工手順のリスト</td></tr>
     <tr><td><code>quality_criteria</code></td><td>品質管理基準</td></tr>
